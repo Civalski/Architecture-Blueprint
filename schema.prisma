@@ -1,0 +1,115 @@
+// prisma/schema.prisma
+// Suporta SQLite agora, migração para PostgreSQL/Supabase com 1 linha
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"           // Trocar para "postgresql" na migração
+  url      = env("DATABASE_URL") // sqlite: "file:./dev.db" | pg: process.env.DATABASE_URL
+}
+
+// ─────────────────────────────────────────────
+// CHECKUP: representa uma sessão completa de checkup
+// ─────────────────────────────────────────────
+model Checkup {
+  id          String   @id @default(cuid())
+  projectName String
+  description String?
+  version     String   @default("1.0.0")
+
+  // O JSON completo do diagrama React Flow (nodes + edges)
+  // Salvo como string serializada para máxima flexibilidade
+  diagramJson String   @default("{}")
+
+  // Metadados de progresso calculados (desnormalizados para performance)
+  totalItems     Int @default(0)
+  completedItems Int @default(0)
+  progressPct    Float @default(0.0)
+
+  // Relações
+  wings  Wing[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("checkups")
+}
+
+// ─────────────────────────────────────────────
+// WING: uma "ala" de validação (Security, Performance, etc.)
+// ─────────────────────────────────────────────
+model Wing {
+  id       String   @id @default(cuid())
+  moduleId String   // ex: "security", "performance", "architecture"
+  label    String   // ex: "Segurança", "Performance"
+  icon     String?  // ex: "🔒", "⚡"
+  position Int      @default(0)  // Ordem no canvas
+  
+  // Nó React Flow associado (para sincronização)
+  reactFlowNodeId String?
+
+  status   WingStatus @default(PENDING)
+
+  // Relações
+  checkup   Checkup @relation(fields: [checkupId], references: [id], onDelete: Cascade)
+  checkupId String
+  items     ChecklistItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([checkupId, moduleId])
+  @@map("wings")
+}
+
+// ─────────────────────────────────────────────
+// CHECKLIST ITEM: sub-item dentro de uma ala
+// ─────────────────────────────────────────────
+model ChecklistItem {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  hint        String?    // Dica de como implementar
+  docUrl      String?    // Link para documentação externa
+  priority    Priority   @default(MEDIUM)
+  
+  // Nó React Flow associado
+  reactFlowNodeId String?
+  
+  status    NodeStatus @default(PENDING)
+  
+  // Relações
+  wing   Wing   @relation(fields: [wingId], references: [id], onDelete: Cascade)
+  wingId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("checklist_items")
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum NodeStatus {
+  PENDING      // ○ Não iniciado
+  IN_PROGRESS  // ◑ Em andamento
+  DONE         // ● Concluído
+  BLOCKED      // ✕ Bloqueado (extensão futura)
+}
+
+enum WingStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}

@@ -1,0 +1,12 @@
+---
+description: Uma especialidade por sessão; handoff entre chats implementação e verificação
+alwaysApply: true
+---
+
+# Papéis do agente
+
+- **Uma especialidade por conversa:** ou implementa o pedido, ou verifica o handoff — não ambos no mesmo fluxo longo.
+- **Sem expansão de escopo:** não adicionar features, refatorações amplas ou “melhorias” não pedidas.
+- **Verificação em outro chat:** após implementar, o autor entrega o bloco de handoff de `AGENTS.md` para um agente dedicado a validar.
+- **Correções mínimas:** o agente de verificação só altera código se for bloqueante (ex.: build quebrado) e o usuário autorizou explícito; caso contrário, só relatório pass/fail.
+- **Consulte `AGENTS.md`** para template de handoff e ordem sugerida.

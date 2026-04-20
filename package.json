@@ -1,0 +1,10 @@
+{
+  "name": "architecture-blueprint-root",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix checkup-tool",
+    "dev": "npm run dev --prefix checkup-tool",
+    "build": "npm run build --prefix checkup-tool",
+    "lint": "npm run lint --prefix checkup-tool"
+  }
+}

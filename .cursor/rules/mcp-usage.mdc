@@ -1,0 +1,16 @@
+---
+description: Quando usar MCPs (Context7, browser, GitHub); quando evitar
+alwaysApply: true
+---
+
+# Uso de MCP
+
+**Context7 (documentação):** use quando houver dúvida sobre API, comportamento ou migração de biblioteca/framework (React, Vite, ESLint, React Flow, TypeScript, etc.). Confira o schema do tool antes de chamar. Não invente assinaturas.
+
+**Browser / Playwright:** use para regressão visual, fluxos de UI ou estados que lint/build não cobrem — após mudanças que afetam interação ou layout.
+
+**GitHub (se habilitado):** PRs, issues, status de CI — adequado ao agente de **verificação**, sem misturar implementação nova.
+
+**Evitar:** chamar MCP para lógica de negócio interna, renomeações grandes ou decisões de produto sem instrução do usuário.
+
+**Skill:** dúvidas de lib → preferir a skill `library-docs-context7` em `.cursor/skills/`.

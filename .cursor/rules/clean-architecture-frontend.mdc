@@ -1,0 +1,18 @@
+---
+description: Camadas e dependências do frontend checkup-tool (clean architecture pragmática)
+globs: checkup-tool/src/**/*.{ts,tsx}
+alwaysApply: false
+---
+
+# Arquitetura em camadas (`checkup-tool/src`)
+
+**Direção das dependências:** `components` → `store` → `domain` / `data`. Nunca `domain` importando `components`, `store` ou React/UI.
+
+| Camada | Conteúdo permitido |
+|--------|---------------------|
+| `domain/` | Tipos puros, invariantes, funções sem React — sem imports de UI ou Zustand |
+| `data/` | Dados estáticos, presets, templates — sem lógica de apresentação |
+| `store/` | Estado global, orquestração; pode usar `domain` e `data`; evitar detalhes visuais de nós React Flow exceto o necessário |
+| `components/` | UI; consome `store`/`domain` via hooks e props; evitar regras de negócio pesadas em folhas |
+
+**Ao mudar código:** respeite a camada; se precisar cruzar limites, extraia para a camada correta em vez de acoplar imports circulares.
